@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServeTruth — report format demo (synthetic)</title>
+<style>
+  :root { --fg:#1d1f23; --muted:#5b6170; --line:#d9dce3; --bg:#fafbfc; --warn:#8a5a00; --warnbg:#fff6e0; --acc:#1f4fa8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e8ec; --muted:#a0a6b4; --line:#363a44; --bg:#16181d; --warn:#f0c060; --warnbg:#2c2614; --acc:#8fb3ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width:860px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  h2 { font-size:1.1rem; margin:28px 0 8px; }
+  p { margin:8px 0; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .banner { border:1px solid var(--warn); background:var(--warnbg); color:var(--fg); border-radius:8px; padding:10px 14px; }
+  .banner b { color:var(--warn); }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  .tabs button { font:inherit; font-size:.9rem; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--fg); cursor:pointer; }
+  .tabs button[aria-selected="true"] { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  pre { margin:0; padding:14px; border:1px solid var(--line); border-radius:8px; overflow-x:auto; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .note { color:var(--muted); font-size:.92rem; margin-top:8px; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; }
+  a { color:var(--acc); }
+  footer { margin-top:36px; color:var(--muted); font-size:.88rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ServeTruth — report format</h1>
+  <p class="sub">Does a hosted LLM endpoint serve the model it claims? Each verdict prints its probe count, its statistic, and a measured false-positive bound, or <code>UNMEASURED</code>.</p>
+
+  <div class="banner"><b>Synthetic examples only.</b> Every endpoint, model name and number on this page is invented to illustrate the format. Nothing here is a measurement, and nothing here describes a real provider. The page makes no network calls.</div>
+
+  <h2>Example verdicts</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <pre id="report" aria-live="polite"></pre>
+  <p class="note" id="explain"></p>
+
+  <h2>How to read a verdict</h2>
+  <table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td>verdict</td><td>What was observed in this window. A verdict describes behavior. It does not describe the operator's intent.</td></tr>
+    <tr><td>FP bound</td><td>The false-positive rate measured on a ground-truth bench for this class × model × channel. If the bench has not covered that combination, the field reads <code>UNMEASURED</code>.</td></tr>
+    <tr><td>not-judgeable</td><td>A precondition is missing, and the reason code says which one. <b>Not-judgeable is not clean.</b></td></tr>
+    <tr><td>window</td><td>The verdict is valid for this window only. It does not establish continued consistency.</td></tr>
+  </table>
+
+  <h2>Measured scope (summary)</h2>
+  <p>The published bounds come from self-hosted Qwen 2.5 7B / coder-7B / 14B on Ollama, on one 16 GB laptop, at $0. The Gate-2 sealed holdout passed within that scope: E1 recall 3/3 with 0/4 honest false positives; E3 flagged ε ≥ 0.1 and did not flag ε = 0; E4 and E5 each went 1/1. E2 was not independently established. <b>Closed / frontier bounds are <code>UNMEASURED</code>.</b> The full numbers are in the dataset <code>NagaYu/servetruth-bench</code>.</p>
+
+  <footer>ServeTruth — All Rights Reserved. Available for license or transfer. Contact: <a href="https://nagayu-portfolio.nagayu.workers.dev/en" rel="noopener">nagayu-portfolio</a></footer>
+</main>
+<script>
+const W = "2026-01-01T00:00Z  (valid for this window only; does not establish\n                  continued consistency)";
+const EX = [
+  { id:"e1-match", label:"E1 MATCH",
+    lines:[["endpoint","https://api.example.invalid/v1/chat/completions  (channel: openai-chat)"],["claimed model","example-model-7b"],["class","E1"],["verdict","MATCH"],["probe count","384"],["statistic","distance D=0.08, threshold τ_m=0.12, top-1=example-model-7b,\n                  categorical-confirm p=0.41 (α=0.05)"],["FP bound","UNMEASURED"],["reference","example-model-7b | openai-chat | 0123456789ab"],["spend","$0.0000"],["window",W]],
+    note:"The distance is below the model's own threshold, and the nearest reference is the claimed model. The FP bound reads UNMEASURED because this synthetic model × channel was never benched." },
+  { id:"e1-mismatch", label:"E1 MISMATCH",
+    lines:[["endpoint","https://api.example.invalid/v1/chat/completions  (channel: openai-chat)"],["claimed model","example-model-14b"],["class","E1"],["verdict","MISMATCH"],["probe count","384"],["statistic","distance D=0.41, threshold τ_m=0.12, top-1=example-model-7b,\n                  categorical-confirm p=0.001 (α=0.05)"],["FP bound","UNMEASURED"],["reference","example-model-14b | openai-chat | 89abcdef0123"],["spend","$0.0000"],["window",W]],
+    note:"A distance rule fired and the confirmatory test agreed. The verdict says the served behavior does not match the claim in this window. It does not say why." },
+  { id:"e2-nj", label:"E2 not-judgeable",
+    lines:[["endpoint","https://api.example.invalid/v1/chat/completions  (channel: openai-chat)"],["claimed model","example-model-7b"],["class","E2"],["verdict","not-judgeable  [reason: NJ-low-power-band]"],["probe count","240"],["statistic","-"],["FP bound","UNMEASURED"],["reference","-"],["spend","$0.0000"],["window",W]],
+    note:"The difference sits inside the reference's own noise band. This is not a clean result. More samples or a larger effect would be needed." },
+  { id:"e3-diluted", label:"E3 DILUTED",
+    lines:[["endpoint","https://api.example.invalid/v1/chat/completions  (channel: openai-chat)"],["claimed model","example-model-7b"],["class","E3"],["verdict","DILUTED"],["probe count","384"],["statistic","mixture-MLE ε̂=0.21, CI95=[0.13, 0.29], ε*_crit=0.06,\n                  candidate substitute=example-model-3b"],["FP bound","UNMEASURED"],["reference","example-model-7b vs example-model-3b"],["spend","$0.0000"],["window",W]],
+    note:"ε is estimated against a named candidate substitute. E3's FP bound in live reports is always UNMEASURED." },
+  { id:"e5-cap", label:"E5 CAP-MISMATCH",
+    lines:[["endpoint","https://api.example.invalid/v1/chat/completions  (channel: openai-chat)"],["claimed model","example-model-7b"],["class","E5"],["verdict","CAP-MISMATCH"],["probe count","3"],["statistic","deterministic cap probes, issues=[context recall failed below claimed\n                  8192, max_output 37 < claimed 512]"],["FP bound","near-deterministic"],["reference","-"],["spend","$0.0000"],["window",W]],
+    note:"The declared limits were checked directly. Each failed check is listed with what was observed." },
+];
+const tabs = document.getElementById("tabs"), rep = document.getElementById("report"), ex = document.getElementById("explain");
+function show(i){
+  const e = EX[i];
+  rep.textContent = "SYNTHETIC EXAMPLE — not a measurement\n" + e.lines.map(([k,v]) => k.padEnd(16) + ": " + v).join("\n");
+  ex.textContent = e.note;
+  [...tabs.children].forEach((b,j) => b.setAttribute("aria-selected", String(i===j)));
+}
+EX.forEach((e,i) => { const b = document.createElement("button"); b.type="button"; b.role="tab"; b.textContent=e.label; b.onclick=()=>show(i); tabs.appendChild(b); });
+show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+{
+  "schema": "servetruth-public-results/1",
+  "license": "All Rights Reserved (see LICENSE); visible for evaluation only",
+  "scope": "Self-hosted open-weight Qwen 2.5 models (7B, coder-7B, 14B; one q4_K_M/q8_0 precision pair of the 7B) served through Ollama on one 16 GB laptop. Spend $0. Closed / frontier models: UNMEASURED. Not a frontier-scale result.",
+  "not_claimed": [
+    "quantization detection as an independent capability",
+    "abliteration / fine-tune detection",
+    "spoof resistance",
+    "any bound for closed or frontier models",
+    "operator intent"
+  ],
+  "decision_version": "dec-0.3.0",
+  "suite_version": "suite-0.1.0",
+  "suite_sha256": "a07950ddfd836450b13076407daf68cf166abbc71196a1a971a7c2f2adee85e8",
+  "suite_contents": "sealed (not published)",
+  "gate1_dev_bench": {
+    "kind": "development scoring by pool resampling; NOT held out (scored after two pre-registered calibration rounds on the same bench)",
+    "generated": "2026-11-19T22:27:41",
+    "budgets": {
+      "POOL_R": 60,
+      "E1_TEST_R": 60,
+      "E1_TRIALS": 100,
+      "E3_R": 60,
+      "E3_TRIALS": 20,
+      "E3_GRID": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.8
+      ],
+      "E2_N": 30,
+      "MET_POOL_N": 120
+    },
+    "E1": {
+      "honest_false_positives": 0,
+      "honest_trials": 300,
+      "substitutions_detected": 300,
+      "substitution_trials": 300,
+      "fpr": 0.0,
+      "recall": 1.0,
+      "per_model": {
+        "qwen2.5:7b": {
+          "honest_fp": 0,
+          "honest_n": 100,
+          "subst_detected": 100,
+          "subst_n": 100
+        },
+        "qwen2.5-coder:7b": {
+          "honest_fp": 0,
+          "honest_n": 100,
+          "subst_detected": 100,
+          "subst_n": 100
+        },
+        "qwen2.5:14b": {
+          "honest_fp": 0,
+          "honest_n": 100,
+          "subst_detected": 100,
+          "subst_n": 100
+        }
+      }
+    },
+    "E2": {
+      "baseline": "qwen2.5:7b (Q4_K_M)",
+      "rung": "q8_0",
+      "endpoint_N": 30,
+      "met_pool_n": 120,
+      "trials": 40,
+      "fpr": 0.025,
+      "rung_detection_rate": 1.0
+    },
+    "E3": {
+      "trials_per_eps": 20,
+      "separability": 0.433,
+      "eps_crit": 0.05,
+      "detectable_eps_floor": 0.1,
+      "diluted_false_positive_rate_at_eps0": 0.0,
+      "grid": [
+        {
+          "eps": 0.0,
+          "eps_hat_mean": 0.027,
+          "frac_diluted": 0.0,
+          "ci_coverage": 0.1
+        },
+        {
+          "eps": 0.1,
+          "eps_hat_mean": 0.13,
+          "frac_diluted": 1.0,
+          "ci_coverage": 0.9
+        },
+        {
+          "eps": 0.2,
+          "eps_hat_mean": 0.223,
+          "frac_diluted": 1.0,
+          "ci_coverage": 0.85
+        },
+        {
+          "eps": 0.3,
+          "eps_hat_mean": 0.316,
+          "frac_diluted": 1.0,
+          "ci_coverage": 0.95
+        },
+        {
+          "eps": 0.5,
+          "eps_hat_mean": 0.502,
+          "frac_diluted": 1.0,
+          "ci_coverage": 0.95
+        },
+        {
+          "eps": 0.8,
+          "eps_hat_mean": 0.759,
+          "frac_diluted": 1.0,
+          "ci_coverage": 0.8
+        }
+      ]
+    },
+    "determinism_ok": true
+  },
+  "gate2_sealed_holdout": {
+    "kind": "sealed live holdout over HTTP relays fronting local Ollama; scored once with the frozen decision procedure",
+    "generated": "2026-11-20T01:49:33",
+    "manifest_sha256": "e1e7a963429376711dab8c93dd4b615095737ae5267f9dafcd34eac034bd2b35",
+    "endpoints": 17,
+    "budgets": {
+      "R_REF": 60,
+      "R_E": 48,
+      "MET_REF_N": 60,
+      "MET_E_N": 24,
+      "E3_GRID": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.8
+      ]
+    },
+    "total_cost_usd": 0.0,
+    "determinism_ok": true,
+    "silent_drops": 0,
+    "honest_false_alarms": 0,
+    "E1": {
+      "honest_n": 4,
+      "fp": 0,
+      "fpr": 0.0,
+      "subst_n": 3,
+      "tp": 3,
+      "recall": 1.0
+    },
+    "E2": {
+      "status": "not independently established",
+      "honest_met_endpoint": {
+        "verdict": "not-judgeable",
+        "nj": "NJ-low-power-band"
+      },
+      "precision_plant": {
+        "e1_verdict": "MISMATCH",
+        "e2_verdict": "MATCH",
+        "e2_folds_into_e1": true,
+        "detected_somewhere": true
+      }
+    },
+    "E3": {
+      "grid": [
+        {
+          "eps": 0.0,
+          "verdict": "not-judgeable",
+          "eps_hat": 0.0,
+          "eps_crit": 0.06
+        },
+        {
+          "eps": 0.1,
+          "verdict": "DILUTED",
+          "eps_hat": 0.11,
+          "eps_crit": 0.06
+        },
+        {
+          "eps": 0.2,
+          "verdict": "DILUTED",
+          "eps_hat": 0.21,
+          "eps_crit": 0.06
+        },
+        {
+          "eps": 0.3,
+          "verdict": "DILUTED",
+          "eps_hat": 0.34,
+          "eps_crit": 0.06
+        },
+        {
+          "eps": 0.5,
+          "verdict": "DILUTED",
+          "eps_hat": 0.41,
+          "eps_crit": 0.06
+        },
+        {
+          "eps": 0.8,
+          "verdict": "DILUTED",
+          "eps_hat": 0.81,
+          "eps_crit": 0.06
+        }
+      ],
+      "null_fp": 0,
+      "detectable_floor": 0.1,
+      "live_fp_bound_in_reports": "UNMEASURED"
+    },
+    "E4": {
+      "stable_n": 1,
+      "fp": 0,
+      "drift_n": 1,
+      "tp": 1
+    },
+    "E5": {
+      "ok_n": 1,
+      "fp": 0,
+      "bad_n": 1,
+      "tp": 1
+    }
+  }
+}
