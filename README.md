@@ -160,4 +160,6 @@ dilution, the declared-cap checks, and the report discipline.
 - **License:** proprietary, **All Rights Reserved**. The repository is visible for
   evaluation only. See [`LICENSE`](LICENSE). ServeTruth is available for license or
   outright transfer.
+- **Dataset (aggregate results):** <https://huggingface.co/datasets/NagaYu/servetruth-bench>
+- **Demo (synthetic report format):** <https://huggingface.co/spaces/NagaYu/servetruth-demo>
 - **Contact:** <https://nagayu-portfolio.nagayu.workers.dev/en>

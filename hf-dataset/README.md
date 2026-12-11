@@ -66,8 +66,8 @@ ServeTruth does not claim:
 
 ## Links and license
 
-- **Code / docs:** `https://github.com/NagaYu/servetruth` *(placeholder: set when the repository is published)*
-- **Demo:** `https://huggingface.co/spaces/NagaYu/servetruth-demo` *(placeholder)*
+- **Code / docs:** <https://github.com/NagaYu/servetruth>
+- **Demo:** <https://huggingface.co/spaces/NagaYu/servetruth-demo>
 - **License:** All Rights Reserved. The files are visible for evaluation only.
   ServeTruth is available for license or transfer.
 - **Contact:** <https://nagayu-portfolio.nagayu.workers.dev/en>
