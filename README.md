@@ -30,10 +30,12 @@ The unit of audit is one **(endpoint × claimed model × channel)** triple.
 | **E5** Declared-cap mismatch | Do the declared context length / max output / honored parameters hold? | `CAP-MISMATCH` / `CAP-OK` |
 | — | A precondition for a bounded verdict is missing | `not-judgeable` + a reason code |
 
-`not-judgeable` is a first-class output. When ServeTruth cannot judge, it says so and
-gives the reason, such as no reference for this model and channel, a result inside the
-reference's own noise band, too few samples, or an indistinguishable mixture. It never
-turns that case into a silent pass. **A `not-judgeable` endpoint is not a clean endpoint.**
+`not-judgeable` is a first-class output. It comes with a reason, such as no reference for
+this model and channel, a result inside the reference's own noise band, or an
+indistinguishable mixture. **A `not-judgeable` endpoint is not a clean endpoint.** The
+current procedure does not flag every case it cannot judge. E1 can return `MATCH` on too
+few samples, and E5 can return `CAP-OK` for a limit that was never observed. Known gaps
+are listed in [`METHOD.md` §7.1](METHOD.md#71-known-gaps).
 
 ## Method overview
 
@@ -71,7 +73,9 @@ Decision procedure `dec-0.3.0`, suite `suite-0.1.0`, total spend **$0**.
 
 17 real HTTP endpoints (relays in front of local Ollama) were probed over the wire. The
 holdout was sealed before scoring (`MANIFEST.sha256 = e1e7a963…2b35`) and **scored once**
-with the frozen procedure.
+with the frozen procedure. Two defects in the test harness were fixed before the seal. One
+was a scoring label that affects the E1 count
+([details](RESULTS.md#fixes-made-before-the-seal)).
 
 | Class | Result | N |
 |---|---|---|

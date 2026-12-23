@@ -41,7 +41,8 @@ The sealed Gate-2 holdout is pinned by
 ## Headline (see the JSON for every field)
 
 - **Gate 2 (sealed holdout, $0 self-hosted scope): PASS.**
-  - E1: recall 3/3, honest FPR 0/4.
+  - E1: recall 3/3, honest FPR 0/4. One scoring label behind this count was corrected
+    before the seal; see `RESULTS.md` in the GitHub repository.
   - E3: ε = 0 not flagged; ε ≥ 0.1 all flagged.
   - E4: 1/1 drift detected, honest endpoint `STABLE`.
   - E5: 1/1 mismatch detected, honest control `CAP-OK`.

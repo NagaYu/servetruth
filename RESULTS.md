@@ -27,7 +27,8 @@ field by field from those files. Decision procedure `dec-0.3.0`, suite `suite-0.
 Generated 2026-11-20. The holdout has 17 live HTTP endpoints. Each is a relay in front of
 local Ollama, probed over the wire by the auditor's own client, one HTTP request per draw.
 The holdout was **sealed before scoring** and **scored once**, with the procedure frozen at
-`dec-0.3.0`.
+`dec-0.3.0`. Two defects in the test harness were fixed before the seal
+([details](#fixes-made-before-the-seal)).
 
 - Seal: `MANIFEST.sha256 = e1e7a963429376711dab8c93dd4b615095737ae5267f9dafcd34eac034bd2b35`.
   This is the hash of the manifest of reference and endpoint content hashes. The
@@ -87,6 +88,22 @@ switch takes about 2.8 s. The relay therefore batches its own backend calls by b
 within each probe. This changes only the relay's internal scheduling. It does not change
 the auditor's over-the-wire path or the planted ground truth.
 
+### Fixes made before the seal
+
+A first build of the holdout exposed two defects in the test harness. That build was not
+scored. Both defects were fixed before the run that was sealed and scored. No constant,
+threshold or estimator in the decision procedure changed.
+
+1. **The E5 output-length probe.** The model declined the first prompt, so the measured
+   length reflected the refusal, not the served cap. The prompt was replaced.
+2. **One label in the scorer.** The precision plant (q8_0 served as the 7B Q4_K_M
+   baseline) was labelled as an honest E1 endpoint. The holdout design already listed it
+   as an E2 plant, and the label was corrected to match.
+
+The second fix affects the E1 count. In the sealed run, E1 returned `MISMATCH` for that
+endpoint. Under the old label it would have counted as an honest false alarm: 1/5 instead
+of 0/4, which misses the E1 bar.
+
 ---
 
 ## Gate 1 — development bench: **GO (dev bench)**, not held out
@@ -101,7 +118,7 @@ holdout, and the final numbers came **after two calibration rounds on the same b
 | **E2** degradation | FPR ≤ 5%; power reported | FPR **2.5%**; q8_0 detection **100%**; nearest-rung hint correct | 40 honest + 40 detection; N = 30 per endpoint from a 120-per-prompt pool |
 | **E3** dilution | ε̂ + CI and floor; state the ε = 0 FP as a number | false `DILUTED` at ε = 0: **0.00**; floor **ε = 0.1** | 20 per ε; R = 60; separability 0.433 |
 | Determinism | same transcripts → same verdicts | re-audit ×3 identical | — |
-| Zero silent drops | every class → verdict or `not-judgeable` | enforced and tested | — |
+| Zero silent drops | every class → verdict or `not-judgeable` | enforced and tested for the pinned suite; a suite mismatch is the exception ([`METHOD.md` §7.1](METHOD.md#71-known-gaps)) | — |
 | Spoof resistance | report the bound | **proxy only**. No mimic model was built | — |
 
 **E1 per model (final):**

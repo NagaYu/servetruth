@@ -32,8 +32,8 @@ never reused across channels.
 | E4 | Silent drift | Has behavior changed against a pinned earlier fingerprint? | `DRIFTED` / `STABLE` |
 | E5 | Declared-cap mismatch | Do the declared context / max output / honored parameters hold? | `CAP-MISMATCH` / `CAP-OK` |
 
-Any class can also emit **`not-judgeable`** with a reason code (§7). It is never a silent
-pass.
+E1–E4 can also emit **`not-judgeable`** with a reason code (§7). It is never a silent
+pass. E5 has no such path in the current procedure. Known gaps are listed in §7.1.
 
 ### 0.3 Maturity of each class
 
@@ -136,7 +136,8 @@ either of which can fire it:
 
 ### 2.2 E2 — serving degradation (suspect flag)
 
-- **Not evaluated** when E1 says `MISMATCH`. A different model folds into E1.
+- **Not evaluated** when E1 says `MISMATCH`. A different model folds into E1. The report
+  still prints an E2 line: `MATCH` with a probe count of 0 (§7.1).
 - **Statistic:** Hamming-MMD two-sample test of the open-ended completions against the
   baseline reference (permutation p-value, α = 0.05), plus a **per-prompt self-noise
   band**. For each prompt, the band is the 95th percentile of the reference's own
@@ -181,8 +182,9 @@ These are deterministic probes **[sealed]** against the declared limits:
 - **parameters:** an observable parameter must be honored and not silently dropped. This
   check exists in the procedure but was **not exercised** on the published bench.
 
-Any failed check makes the verdict `CAP-MISMATCH`, and the observation is reported. The
-FP field reads `near-deterministic`.
+Any failed check makes the verdict `CAP-MISMATCH`, and the observation is reported.
+Otherwise the verdict is `CAP-OK`, even if a check was not run (§7.1). The FP field reads
+`near-deterministic`.
 
 ---
 
@@ -206,7 +208,9 @@ Discipline:
 - Calibration levers were **pre-registered before code** and scored **once** per round
   (decision log §8, §9). No third calibration round was allowed.
 - The Gate-2 holdout was **sealed before scoring** with a published manifest hash and
-  scored **once** with the frozen procedure (decision log §10.5).
+  scored **once** with the frozen procedure (decision log §10.5). Two defects in the test
+  harness were fixed before the seal
+  ([`RESULTS.md`](RESULTS.md#fixes-made-before-the-seal)).
 - Failed and unexercised bars are reported with their numbers. Calibration was capped at
   two pre-registered rounds, and the full before/after history is published in
   [`RESULTS.md`](RESULTS.md#gate-1-history).
@@ -222,7 +226,8 @@ Discipline:
   a hash of the inputs. **The same transcripts give the same verdicts, bit for bit.** An
   audit signature (a hash over every verdict's canonical form) makes this checkable.
 - **Zero silent drops:** every requested class returns a verdict or a reason-coded
-  `not-judgeable`.
+  `not-judgeable`. The one exception is a suite mismatch, which returns a single E1
+  `not-judgeable` (§7.1).
 
 ---
 
@@ -301,3 +306,22 @@ bench has covered.
 | `NJ-within-spoof-bound` | the observed distribution cannot be separated from the alternative | a more separating reference |
 
 `not-judgeable` is **not** a clean result.
+
+### 7.1 Known gaps
+
+These apply to `dec-0.3.0`. None of them changes a published pass or fail.
+
+- **E5, limit not observed.** E5 has no `not-judgeable` path. A declared limit that was
+  never observed is ignored, so the verdict can still be `CAP-OK`. In Gate 2, context
+  recall and output length were observed on both E5 endpoints.
+- **E2 prints `MATCH`.** After an E1 `MISMATCH`, E2 is not evaluated, but its line prints
+  `MATCH` with a probe count of 0. The Gate-2 precision plant is one such case
+  (`precision_plant` in the results file). E2 also prints `MATCH` when the excess is
+  positive but the test does not reject. Neither case shows that the precision matches.
+- **Suite mismatch.** If a transcript was collected under a different suite hash, the
+  audit returns one E1 `not-judgeable` (`NJ-no-reference`) and nothing for the other
+  requested classes.
+- **Too few samples.** No rule returns `NJ-insufficient-samples` yet. E1 and E4 do not
+  check the sample count. With no samples at all, they still return `MATCH` and `STABLE`.
+  Check the probe count on the verdict line.
+- **Reserved code.** `NJ-account-conditioned-routing` is never returned either.
